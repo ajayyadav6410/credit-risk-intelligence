@@ -1,0 +1,6 @@
+portfolio_id,portfolio_name,description,is_active
+094da9c3-c1a8-4f33-bc35-459a819d0b37,Corporate Banking Portfolio,Synthetic portfolio: Corporate Banking Portfolio,True
+c5a027c8-0b5a-4ace-97b7-e14c35ffea22,SME Credit Portfolio,Synthetic portfolio: SME Credit Portfolio,True
+0456ab5f-d45d-4808-9b6f-3009c1d1d5b2,Institutional Credit Portfolio,Synthetic portfolio: Institutional Credit Portfolio,True
+aa1f7710-3e94-49a8-8f04-eb6e1be5968a,Infrastructure Finance Portfolio,Synthetic portfolio: Infrastructure Finance Portfolio,True
+68979e95-f801-4b39-83ed-2669ebc6f954,Technology Sector Portfolio,Synthetic portfolio: Technology Sector Portfolio,True

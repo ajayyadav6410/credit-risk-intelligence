@@ -1,0 +1,19 @@
+{
+	"folders": [
+		{
+			"path": "backend"
+		},
+		{
+			"path": "docs"
+		},
+		{
+			"path": "frontend"
+		},
+		{
+			"path": "scripts"
+		},
+		{
+			"path": "tests"
+		}
+	]
+}
