@@ -7,6 +7,7 @@ from extensions import db, migrate, csrf
 from auth import auth_bp
 from rbac_routes import rbac_bp
 from analytics_routes import analytics_bp
+from liquidity.liquidity_routes import liquidity_bp
 
 # Load SQLAlchemy models for Flask-Migrate
 import models
@@ -39,7 +40,7 @@ def create_app():
     app.register_blueprint(auth_bp)
     app.register_blueprint(rbac_bp)
     app.register_blueprint(analytics_bp)
-    
+    app.register_blueprint(liquidity_bp)
     @app.route("/")
     def home():
 
