@@ -1,0 +1,106 @@
+[
+  {
+    "version_id": "d8df8603-2dae-481a-b4c1-3a22aea38928",
+    "document_title": "Basel Framework - Liquidity Coverage Ratio",
+    "filename": "basel_framework_full.pdf",
+    "source_url": "https://www.bis.org/committees/bcbs/basel-framework/standard/lcr",
+    "actual_sha256": "6ed561cdf0456431f36cfe1f0657d22010ff9a038b6cbb8b4cbec4be56c6245a",
+    "actual_size_bytes": 8222316,
+    "pdf": {
+      "pages": 1430,
+      "title": "Basel Framework",
+      "author": "Bank for International Settlements",
+      "is_encrypted": false,
+      "has_text_first_page": true
+    },
+    "checks": {
+      "file_exists": true,
+      "source_url_present": true,
+      "document_metadata_present": true,
+      "sha256_matches_database": true,
+      "file_size_matches_database": true,
+      "pdf_is_readable": true,
+      "official_domain": true
+    },
+    "result": "TECHNICAL_CHECKS_PASSED",
+    "note": "Technical checks do not independently prove official-source authenticity. Confirm the PDF was obtained from the registered official source."
+  },
+  {
+    "version_id": "aef9770a-2248-4946-aab0-f7b6cc0c8f19",
+    "document_title": "Basel Framework - Net Stable Funding Ratio",
+    "filename": "basel_framework_full.pdf",
+    "source_url": "https://www.bis.org/committees/bcbs/basel-framework/standard/nsf",
+    "actual_sha256": "6ed561cdf0456431f36cfe1f0657d22010ff9a038b6cbb8b4cbec4be56c6245a",
+    "actual_size_bytes": 8222316,
+    "pdf": {
+      "pages": 1430,
+      "title": "Basel Framework",
+      "author": "Bank for International Settlements",
+      "is_encrypted": false,
+      "has_text_first_page": true
+    },
+    "checks": {
+      "file_exists": true,
+      "source_url_present": true,
+      "document_metadata_present": true,
+      "sha256_matches_database": true,
+      "file_size_matches_database": true,
+      "pdf_is_readable": true,
+      "official_domain": true
+    },
+    "result": "TECHNICAL_CHECKS_PASSED",
+    "note": "Technical checks do not independently prove official-source authenticity. Confirm the PDF was obtained from the registered official source."
+  },
+  {
+    "version_id": "c23cd8b8-ac53-4f38-b6ce-c4a5c82f472e",
+    "document_title": "Master Circular - Prudential norms on Income Recognition, Asset Classification and Provisioning pertaining to Advances",
+    "filename": "rbi_irac_master_circular_2025_historical.pdf",
+    "source_url": "https://rbi.org.in/scripts/BS_ViewMasCirculardetails.aspx?id=12822",
+    "actual_sha256": "125c58c3d9aebbcf63e1455ed20249a607f273ada01d0576ac081a0247694e8a",
+    "actual_size_bytes": 2630619,
+    "pdf": {
+      "pages": 77,
+      "title": "",
+      "author": "",
+      "is_encrypted": false,
+      "has_text_first_page": true
+    },
+    "checks": {
+      "file_exists": true,
+      "source_url_present": true,
+      "document_metadata_present": true,
+      "sha256_matches_database": true,
+      "file_size_matches_database": true,
+      "pdf_is_readable": true,
+      "official_domain": true
+    },
+    "result": "TECHNICAL_CHECKS_PASSED",
+    "note": "Technical checks do not independently prove official-source authenticity. Confirm the PDF was obtained from the registered official source."
+  },
+  {
+    "version_id": "3274ac2e-702e-48b8-9ffa-da16e7cb2310",
+    "document_title": "Reserve Bank of India (Commercial Banks - Income Recognition, Asset Classification and Provisioning) Directions, 2025",
+    "filename": "rbi_irac_directions_2025.pdf",
+    "source_url": "https://rbi.org.in/ScriptS/BS_ViewMasDirections.aspx?id=13146",
+    "actual_sha256": "d86180e2481cf17689be1005c8c1b9310ac4562af241def6cb0d3733d6b4c456",
+    "actual_size_bytes": 519985,
+    "pdf": {
+      "pages": 52,
+      "title": "",
+      "author": "Sreeharsha V",
+      "is_encrypted": false,
+      "has_text_first_page": true
+    },
+    "checks": {
+      "file_exists": true,
+      "source_url_present": true,
+      "document_metadata_present": true,
+      "sha256_matches_database": true,
+      "file_size_matches_database": true,
+      "pdf_is_readable": true,
+      "official_domain": true
+    },
+    "result": "TECHNICAL_CHECKS_PASSED",
+    "note": "Technical checks do not independently prove official-source authenticity. Confirm the PDF was obtained from the registered official source."
+  }
+]

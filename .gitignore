@@ -1,8 +1,36 @@
+
+# Environment and secrets
 .env
+.env.*
+!.env.example
+
+# Python
 .venv/
+venv/
 __pycache__/
-*.pyc
+*.py[cod]
 .pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Flask
 instance/
+
+# Logs
 *.log
+
+# Build artifacts
+build/
+dist/
+*.egg-info/
+
+# IDE
+.vscode/
+.idea/
+
+# Generated model files
 models/*.pkl
+
+# Local archives and backups
+*.zip
+*.bak

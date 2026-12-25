@@ -1,0 +1,56 @@
+{
+  "block": "A",
+  "generated_at": "2026-12-24T17:26:21.172489+00:00",
+  "source_results": [
+    {
+      "source_name": "LCR",
+      "source_file": "basel_framework_full.pdf",
+      "source_sha256": "6ed561cdf0456431f36cfe1f0657d22010ff9a038b6cbb8b4cbec4be56c6245a",
+      "pages_processed": 91,
+      "empty_pages": [],
+      "clauses_detected": 221,
+      "inserted": 0,
+      "unchanged": 221,
+      "hash_conflicts": 0
+    },
+    {
+      "source_name": "NSFR",
+      "source_file": "basel_framework_full.pdf",
+      "source_sha256": "6ed561cdf0456431f36cfe1f0657d22010ff9a038b6cbb8b4cbec4be56c6245a",
+      "pages_processed": 29,
+      "empty_pages": [],
+      "clauses_detected": 52,
+      "inserted": 52,
+      "unchanged": 0,
+      "hash_conflicts": 0
+    },
+    {
+      "source_name": "RBI_DIRECTIONS",
+      "source_file": "rbi_irac_directions_2025.pdf",
+      "source_sha256": "d86180e2481cf17689be1005c8c1b9310ac4562af241def6cb0d3733d6b4c456",
+      "pages_processed": 52,
+      "empty_pages": [],
+      "clauses_detected": 137,
+      "inserted": 0,
+      "unchanged": 137,
+      "hash_conflicts": 0
+    },
+    {
+      "source_name": "RBI_MASTER_CIRCULAR",
+      "source_file": "rbi_irac_master_circular_2025_historical.pdf",
+      "source_sha256": "125c58c3d9aebbcf63e1455ed20249a607f273ada01d0576ac081a0247694e8a",
+      "pages_processed": 77,
+      "empty_pages": [],
+      "clauses_detected": 40,
+      "inserted": 0,
+      "unchanged": 40,
+      "hash_conflicts": 0
+    }
+  ],
+  "total_pages": 249,
+  "total_detected": 450,
+  "total_inserted": 52,
+  "total_unchanged": 398,
+  "total_hash_conflicts": 0,
+  "verification_status_note": "Official source verification remains PENDING. Extraction completion does not establish legal validity."
+}

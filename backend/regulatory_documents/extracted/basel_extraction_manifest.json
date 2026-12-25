@@ -1,0 +1,23 @@
+{
+  "source_file": "basel_framework_full.pdf",
+  "source_sha256": "6ed561cdf0456431f36cfe1f0657d22010ff9a038b6cbb8b4cbec4be56c6245a",
+  "total_pdf_pages": 1430,
+  "sections": {
+    "LCR": {
+      "start_pdf_page": 816,
+      "end_pdf_page": 906,
+      "expected_pages": 91
+    },
+    "NSFR": {
+      "start_pdf_page": 907,
+      "end_pdf_page": 935,
+      "expected_pages": 29
+    }
+  },
+  "expected_total_pages": 120,
+  "extracted_records": 120,
+  "empty_pages": [],
+  "extraction_errors": [],
+  "output_file": "regulatory_documents\\extracted\\basel_lcr_nsfr_pages.jsonl",
+  "generated_at": "2026-12-24T17:26:17.197297+00:00"
+}

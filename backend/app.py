@@ -1,9 +1,9 @@
+import os
 from flask import Flask, jsonify
 from sqlalchemy import text
 
 from config import Config
-from extensions import db, migrate, csrf
-
+from extensions import db, migrate, csrf, limiter
 from auth import auth_bp
 from rbac_routes import rbac_bp
 from analytics_routes import analytics_bp
@@ -14,65 +14,61 @@ import models
 
 
 def create_app():
-
     app = Flask(__name__)
-
     app.config.from_object(Config)
 
-    # Validate environment configuration
-    if not app.config["SECRET_KEY"]:
-        raise RuntimeError("SECRET_KEY is missing in .env")
+    if not app.config.get("SECRET_KEY") or len(app.config["SECRET_KEY"]) < 32:
+        raise RuntimeError("SECRET_KEY must be set to a random value of at least 32 characters.")
+    if not app.config.get("SQLALCHEMY_DATABASE_URI"):
+        raise RuntimeError("DATABASE_URL is missing.")
 
-    if not app.config["SQLALCHEMY_DATABASE_URI"]:
-        raise RuntimeError("DATABASE_URL is missing in .env")
+    environment = os.getenv("FLASK_ENV", "production").strip().lower()
+    if environment == "production" and os.getenv("COOKIE_SECURE", "true").lower() not in {"1", "true", "yes"}:
+        raise RuntimeError("COOKIE_SECURE must be true in production.")
+    if environment == "production" and not os.getenv("REDIS_URL"):
+        raise RuntimeError("REDIS_URL is required in production for shared rate-limit storage.")
 
-    # Initialize extensions
     db.init_app(app)
     migrate.init_app(app, db)
     csrf.init_app(app)
 
-    # Session cookie configuration
-    app.config["SESSION_COOKIE_HTTPONLY"] = True
-    app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
-    app.config["SESSION_COOKIE_SECURE"] = False  # Local HTTP only
+    limiter.storage_uri = os.getenv("REDIS_URL", "memory://")
+    limiter.init_app(app)
 
-    # Register blueprints
     app.register_blueprint(auth_bp)
     app.register_blueprint(rbac_bp)
     app.register_blueprint(analytics_bp)
     app.register_blueprint(liquidity_bp)
+
     @app.route("/")
     def home():
-
         return jsonify({
             "message": "Credit Risk Intelligence Engine",
-            "status": "Application is running"
+            "status": "Application is running",
+            "environment": environment,
         })
+
+    debug_enabled = os.getenv(
+        "FLASK_DEBUG", "false"
+    ).strip().lower() in {"1", "true", "yes"}
+
+    if environment == "production" and debug_enabled:
+        raise RuntimeError("FLASK_DEBUG must be disabled in production.")
+
 
     @app.route("/health/db")
     def database_health():
-
         try:
-            result = db.session.execute(
-                text("SELECT current_database()")
-            ).scalar()
-
-            return jsonify({
-                "database": result,
-                "status": "connected"
-            }), 200
-
+            result = db.session.execute(text("SELECT current_database()")).scalar()
+            return jsonify({"database": result, "status": "connected"}), 200
         except Exception:
             app.logger.exception("Database connection failed")
-
-            return jsonify({
-                "status": "database connection failed"
-            }), 503
+            return jsonify({"status": "database connection failed"}), 503
 
     return app
 
 
 if __name__ == "__main__":
-
-    app = create_app()
-    app.run(debug=True)
+    application = create_app()
+    debug = os.getenv("FLASK_DEBUG", "false").strip().lower() in {"1", "true", "yes"}
+    application.run(host="127.0.0.1", port=int(os.getenv("PORT", "5000")), debug=debug)

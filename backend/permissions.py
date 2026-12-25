@@ -84,15 +84,18 @@ def require_portfolio_access(view_function):
             }), 400
 
         query = text("""
-            SELECT 1
-            FROM user_portfolios up
-            JOIN portfolios p
-                ON up.portfolio_id = p.portfolio_id
-            WHERE up.user_id = :user_id
-              AND up.portfolio_id = :portfolio_id
-              AND p.is_active = TRUE
-            LIMIT 1
-        """)
+    SELECT 1
+    FROM users u
+    JOIN user_portfolios up
+        ON u.user_id = up.user_id
+    JOIN portfolios p
+        ON up.portfolio_id = p.portfolio_id
+    WHERE u.user_id = :user_id
+      AND u.is_active = TRUE
+      AND up.portfolio_id = :portfolio_id
+      AND p.is_active = TRUE
+    LIMIT 1
+            """)
 
         result = db.session.execute(
             query,

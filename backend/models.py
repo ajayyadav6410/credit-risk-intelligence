@@ -642,3 +642,346 @@ class QueryAuditLog(db.Model):
             name="ck_query_audit_logs_valid_status"
         ),
     )
+# =========================================================
+# REGULATORY DOCUMENT INTELLIGENCE MODELS
+# =========================================================
+
+# 14. REGULATORY DOCUMENT MODEL
+
+class RegulatoryDocument(db.Model):
+    __tablename__ = "regulatory_documents"
+
+    document_id = db.Column(
+        UUID(as_uuid=True),
+        primary_key=True,
+        server_default=text("gen_random_uuid()")
+    )
+
+    document_title = db.Column(
+        db.String(300),
+        nullable=False
+    )
+
+    issuing_authority = db.Column(
+        db.String(150),
+        nullable=False
+    )
+
+    jurisdiction = db.Column(
+        db.String(100),
+        nullable=False
+    )
+
+    document_type = db.Column(
+        db.String(50),
+        nullable=False
+    )
+
+    canonical_url = db.Column(
+        db.Text,
+        nullable=False,
+        unique=True
+    )
+
+    description = db.Column(db.Text, nullable=True)
+
+    created_at = db.Column(
+        db.DateTime(timezone=True),
+        nullable=False,
+        server_default=func.now()
+    )
+
+    updated_at = db.Column(
+        db.DateTime(timezone=True),
+        nullable=False,
+        server_default=func.now(),
+        onupdate=func.now()
+    )
+
+    __table_args__ = (
+        db.CheckConstraint(
+            "document_type IN ('DIRECTION', 'MASTER_CIRCULAR', "
+            "'BASEL_STANDARD', 'GUIDELINE', 'OTHER')",
+            name="ck_regulatory_documents_type"
+        ),
+    )
+
+
+# 15. REGULATORY DOCUMENT VERSION MODEL
+
+class RegulatoryDocumentVersion(db.Model):
+    __tablename__ = "regulatory_document_versions"
+
+    version_id = db.Column(
+        UUID(as_uuid=True),
+        primary_key=True,
+        server_default=text("gen_random_uuid()")
+    )
+
+    document_id = db.Column(
+        UUID(as_uuid=True),
+        db.ForeignKey(
+            "regulatory_documents.document_id",
+            ondelete="RESTRICT"
+        ),
+        nullable=False,
+        index=True
+    )
+
+    policy_id = db.Column(
+        UUID(as_uuid=True),
+        db.ForeignKey(
+            "regulatory_policies.policy_id",
+            ondelete="RESTRICT"
+        ),
+        nullable=False,
+        unique=True
+    )
+
+    version_label = db.Column(
+        db.String(100),
+        nullable=False
+    )
+
+    publication_date = db.Column(db.Date, nullable=True)
+
+    source_url = db.Column(
+        db.Text,
+        nullable=False
+    )
+
+    storage_uri = db.Column(
+        db.Text,
+        nullable=True
+    )
+
+    file_sha256 = db.Column(
+        db.String(64),
+        nullable=True
+    )
+
+    file_size_bytes = db.Column(
+        db.BigInteger,
+        nullable=True
+    )
+
+    content_type = db.Column(
+        db.String(100),
+        nullable=True
+    )
+
+    verification_status = db.Column(
+        db.String(30),
+        nullable=False,
+        server_default=text("'PENDING'")
+    )
+
+    extraction_status = db.Column(
+        db.String(30),
+        nullable=False,
+        server_default=text("'PENDING'")
+    )
+
+    created_at = db.Column(
+        db.DateTime(timezone=True),
+        nullable=False,
+        server_default=func.now()
+    )
+
+    updated_at = db.Column(
+        db.DateTime(timezone=True),
+        nullable=False,
+        server_default=func.now(),
+        onupdate=func.now()
+    )
+
+    __table_args__ = (
+        db.UniqueConstraint(
+            "document_id",
+            "version_label",
+            name="uq_regulatory_document_version"
+        ),
+        db.CheckConstraint(
+            "file_sha256 IS NULL OR "
+            "file_sha256 ~ '^[a-fA-F0-9]{64}$'",
+            name="ck_regulatory_version_sha256"
+        ),
+        db.CheckConstraint(
+            "file_size_bytes IS NULL OR file_size_bytes >= 0",
+            name="ck_regulatory_version_file_size"
+        ),
+        db.CheckConstraint(
+            "verification_status IN "
+            "('PENDING', 'VERIFIED', 'REJECTED')",
+            name="ck_regulatory_version_verification"
+        ),
+        db.CheckConstraint(
+            "extraction_status IN "
+            "('PENDING', 'PROCESSING', 'COMPLETED', 'FAILED')",
+            name="ck_regulatory_version_extraction"
+        ),
+    )
+
+
+# 16. REGULATORY CLAUSE MODEL
+
+class RegulatoryClause(db.Model):
+    __tablename__ = "regulatory_clauses"
+
+    clause_id = db.Column(
+        UUID(as_uuid=True),
+        primary_key=True,
+        server_default=text("gen_random_uuid()")
+    )
+
+    version_id = db.Column(
+        UUID(as_uuid=True),
+        db.ForeignKey(
+            "regulatory_document_versions.version_id",
+            ondelete="RESTRICT"
+        ),
+        nullable=False,
+        index=True
+    )
+
+    clause_reference = db.Column(
+        db.String(150),
+        nullable=False
+    )
+
+    section_title = db.Column(
+        db.String(300),
+        nullable=True
+    )
+
+    page_start = db.Column(
+        db.Integer,
+        nullable=True
+    )
+
+    page_end = db.Column(
+        db.Integer,
+        nullable=True
+    )
+
+    clause_text = db.Column(
+        db.Text,
+        nullable=False
+    )
+
+    text_sha256 = db.Column(
+        db.String(64),
+        nullable=False
+    )
+
+    created_at = db.Column(
+        db.DateTime(timezone=True),
+        nullable=False,
+        server_default=func.now()
+    )
+
+    __table_args__ = (
+        db.UniqueConstraint(
+            "version_id",
+            "clause_reference",
+            name="uq_regulatory_clause_reference"
+        ),
+        db.CheckConstraint(
+            "page_start IS NULL OR page_start > 0",
+            name="ck_regulatory_clause_page_start"
+        ),
+        db.CheckConstraint(
+            "page_end IS NULL OR page_end > 0",
+            name="ck_regulatory_clause_page_end"
+        ),
+        db.CheckConstraint(
+            "page_start IS NULL OR page_end IS NULL "
+            "OR page_end >= page_start",
+            name="ck_regulatory_clause_valid_pages"
+        ),
+        db.CheckConstraint(
+            "length(trim(clause_text)) > 0",
+            name="ck_regulatory_clause_nonempty_text"
+        ),
+        db.CheckConstraint(
+            "text_sha256 ~ '^[a-fA-F0-9]{64}$'",
+            name="ck_regulatory_clause_sha256"
+        ),
+    )
+
+
+# 17. REGULATORY INGESTION LOG MODEL
+
+class RegulatoryIngestionLog(db.Model):
+    __tablename__ = "regulatory_ingestion_logs"
+
+    ingestion_id = db.Column(
+        UUID(as_uuid=True),
+        primary_key=True,
+        server_default=text("gen_random_uuid()")
+    )
+
+    version_id = db.Column(
+        UUID(as_uuid=True),
+        db.ForeignKey(
+            "regulatory_document_versions.version_id",
+            ondelete="RESTRICT"
+        ),
+        nullable=True,
+        index=True
+    )
+
+    ingestion_stage = db.Column(
+        db.String(50),
+        nullable=False
+    )
+
+    ingestion_status = db.Column(
+        db.String(20),
+        nullable=False
+    )
+
+    source_url = db.Column(
+        db.Text,
+        nullable=True
+    )
+
+    error_message = db.Column(
+        db.Text,
+        nullable=True
+    )
+
+    details = db.Column(
+        JSONB,
+        nullable=False,
+        server_default=text("'{}'::jsonb")
+    )
+
+    started_at = db.Column(
+        db.DateTime(timezone=True),
+        nullable=False,
+        server_default=func.now()
+    )
+
+    completed_at = db.Column(
+        db.DateTime(timezone=True),
+        nullable=True
+    )
+
+    __table_args__ = (
+        db.CheckConstraint(
+            "ingestion_stage IN "
+            "('DISCOVERY', 'DOWNLOAD', 'HASH_VALIDATION', "
+            "'EXTRACTION', 'CLAUSE_VALIDATION')",
+            name="ck_regulatory_ingestion_stage"
+        ),
+        db.CheckConstraint(
+            "ingestion_status IN "
+            "('STARTED', 'SUCCESS', 'FAILED')",
+            name="ck_regulatory_ingestion_status"
+        ),
+        db.CheckConstraint(
+            "completed_at IS NULL OR completed_at >= started_at",
+            name="ck_regulatory_ingestion_valid_timestamps"
+        ),
+    )
