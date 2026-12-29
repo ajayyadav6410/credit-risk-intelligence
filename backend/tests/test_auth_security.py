@@ -280,7 +280,7 @@ def test_successful_registration_assigns_junior_analyst(app):
                     "password": password,
                 },
                 headers={"X-CSRFToken": token},
-                environ_overrides={"REMOTE_ADDR": "127.0.0.31"},
+                environ_overrides={"REMOTE_ADDR": f"198.51.100.{uuid4().int % 254 + 1}"},
             )
 
             assert response.status_code == 201
@@ -333,7 +333,7 @@ def test_registration_rejects_duplicate_email(app):
                     "password": password,
                 },
                 headers={"X-CSRFToken": token},
-                environ_overrides={"REMOTE_ADDR": "127.0.0.32"},
+                environ_overrides={"REMOTE_ADDR": f"198.51.100.{uuid4().int % 254 + 1}"},
             )
 
             assert response.status_code == 409
@@ -369,7 +369,7 @@ def test_successful_login_and_current_user(app):
                     "password": password,
                 },
                 headers={"X-CSRFToken": token},
-                environ_overrides={"REMOTE_ADDR": "127.0.0.33"},
+                environ_overrides={"REMOTE_ADDR": f"198.51.100.{uuid4().int % 254 + 1}"},
             )
 
             assert response.status_code == 200
@@ -409,7 +409,7 @@ def test_inactive_user_cannot_login(app):
                     "password": password,
                 },
                 headers={"X-CSRFToken": token},
-                environ_overrides={"REMOTE_ADDR": "127.0.0.34"},
+                environ_overrides={"REMOTE_ADDR": f"198.51.100.{uuid4().int % 254 + 1}"},
             )
 
             assert response.status_code == 403

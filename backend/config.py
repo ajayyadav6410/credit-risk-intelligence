@@ -30,3 +30,21 @@ class Config:
         "REDIS_URL", "memory://"
     )
     RATELIMIT_HEADERS_ENABLED = True
+
+        # SMTP Email Configuration
+
+    SMTP_HOST = os.getenv("SMTP_HOST")
+
+    SMTP_PORT = int(
+        os.getenv("SMTP_PORT", "587")
+    )
+
+    SMTP_USERNAME = os.getenv("SMTP_USERNAME")
+
+    SMTP_PASSWORD = os.getenv("SMTP_PASSWORD")
+
+    SMTP_FROM_EMAIL = os.getenv("SMTP_FROM_EMAIL")
+
+    FRONTEND_BASE_URL = os.getenv(
+        "FRONTEND_BASE_URL", ""
+    )

@@ -1,5 +1,5 @@
 import os
-from flask import Flask, jsonify
+from flask import Flask, jsonify, request
 from sqlalchemy import text
 from mfa_routes import mfa_bp
 
@@ -9,6 +9,11 @@ from auth import auth_bp
 from rbac_routes import rbac_bp
 from analytics_routes import analytics_bp
 from liquidity.liquidity_routes import liquidity_bp
+
+from password_reset import password_reset_bp
+from redis import Redis
+from redis.exceptions import RedisError
+from flask import request
 
 # Load SQLAlchemy models for Flask-Migrate
 import models
@@ -36,11 +41,37 @@ def create_app():
     limiter.storage_uri = os.getenv("REDIS_URL", "memory://")
     limiter.init_app(app)
 
+    redis_url = os.getenv("REDIS_URL")
+
+    if environment == "production":
+
+        if not redis_url:
+            raise RuntimeError(
+                "REDIS_URL is required in production"
+            )
+
+        try:
+
+            redis_client = Redis.from_url(
+                redis_url,
+                socket_connect_timeout=3,
+                socket_timeout=3
+            )
+
+            redis_client.ping()
+
+        except RedisError as exc:
+
+            raise RuntimeError(
+                "Redis connection failed"
+            ) from exc
+
     app.register_blueprint(auth_bp)
     app.register_blueprint(rbac_bp)
     app.register_blueprint(analytics_bp)
     app.register_blueprint(liquidity_bp)
     app.register_blueprint(mfa_bp)
+    app.register_blueprint(password_reset_bp)
 
     @app.route("/")
     def home():
@@ -67,10 +98,84 @@ def create_app():
             app.logger.exception("Database connection failed")
             return jsonify({"status": "database connection failed"}), 503
 
+
+    @app.after_request
+        
+    def add_security_headers(response):
+
+        response.headers["X-Content-Type-Options"] = "nosniff"
+
+        response.headers["X-Frame-Options"] = "DENY"
+
+        response.headers["Referrer-Policy"] = (
+            "strict-origin-when-cross-origin"
+        )
+
+        response.headers["Permissions-Policy"] = (
+            "camera=(), microphone=(), geolocation=()"
+        )
+
+        response.headers["Content-Security-Policy"] = (
+            "default-src 'self'; "
+            "object-src 'none'; "
+            "base-uri 'self'; "
+            "frame-ancestors 'none'"
+        )
+
+        if environment == "production":
+            response.headers["Strict-Transport-Security"] = (
+                "max-age=31536000; includeSubDomains"
+            )
+
+        if request.path.startswith("/api/auth/"):
+            response.headers["Cache-Control"] = "no-store"
+
+        return response
+
+    @app.route("/health/security")
+    def security_health():
+
+        redis_url = os.getenv("REDIS_URL")
+
+        if not redis_url:
+            return jsonify({
+                "redis": "not configured",
+                "status": "unavailable"
+            }), 503
+
+        try:
+
+            Redis.from_url(
+                redis_url,
+                socket_connect_timeout=3,
+                socket_timeout=3
+            ).ping()
+
+            return jsonify({
+                "redis": "connected",
+                "rate_limit_storage": "redis",
+                "status": "ok"
+            }), 200
+
+        except RedisError:
+
+            app.logger.exception(
+                "Redis health check failed"
+            )
+
+            return jsonify({
+                "redis": "disconnected",
+                "status": "unavailable"
+            }), 503
+    
+
     return app
+
+
 
 
 if __name__ == "__main__":
     application = create_app()
     debug = os.getenv("FLASK_DEBUG", "false").strip().lower() in {"1", "true", "yes"}
     application.run(host="127.0.0.1", port=int(os.getenv("PORT", "5000")), debug=debug)
+
