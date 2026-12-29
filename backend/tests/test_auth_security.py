@@ -1,6 +1,6 @@
 
 import pytest
-
+from uuid import uuid4
 from app import create_app
 
 
@@ -13,10 +13,11 @@ def app():
     )
     yield application
 
-
 @pytest.fixture()
 def client(app):
-    return app.test_client()
+    test_client = app.test_client()
+    test_client.environ_base["REMOTE_ADDR"] = f"test-{uuid4().hex}"
+    return test_client
 
 
 def get_csrf_token(client):
