@@ -1,10 +1,9 @@
 from datetime import datetime
 
 from argon2 import PasswordHasher
-from argon2.exceptions import VerifyMismatchError, InvalidHashError
+from argon2.exceptions import VerifyMismatchError, VerificationError
 
 from sqlalchemy import text, func
-from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.dialects.postgresql import UUID, JSONB
 
 from extensions import db
@@ -50,16 +49,39 @@ class User(db.Model):
         onupdate=func.now()
     )
 
-    def set_password(self, password):
+    # MFA fields
+    mfa_enabled = db.Column(
+        db.Boolean,
+        nullable=False,
+        default=False,
+        server_default=text("FALSE")
+    )
+    mfa_secret_encrypted = db.Column(db.Text, nullable=True)
+    mfa_pending_secret_encrypted = db.Column(db.Text, nullable=True)
+    mfa_recovery_codes = db.Column(db.JSON, nullable=True)
+
+    mfa_pending_at = db.Column(
+        db.DateTime(timezone=True),
+        nullable=True
+    )
+
+    mfa_last_totp_step = db.Column(
+        db.BigInteger,
+        nullable=True
+    )
+
+    # Password hashing methods
+    def set_password(self, password: str) -> None:
+        if not isinstance(password, str) or not password:
+            raise ValueError("Password must be a non-empty string.")
         self.password_hash = password_hasher.hash(password)
 
-    def check_password(self, password):
+    def check_password(self, password: str) -> bool:
+        if not isinstance(password, str) or not self.password_hash:
+            return False
         try:
-            return password_hasher.verify(
-                self.password_hash,
-                password
-            )
-        except (VerifyMismatchError, InvalidHashError):
+            return password_hasher.verify(self.password_hash, password)
+        except (VerifyMismatchError, VerificationError):
             return False
 
 
@@ -89,6 +111,7 @@ class Role(db.Model):
         nullable=False,
         server_default=func.now()
     )
+    
 
 
 # =========================================================

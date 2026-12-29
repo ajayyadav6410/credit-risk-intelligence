@@ -5,7 +5,7 @@ from flask_wtf.csrf import generate_csrf
 
 from extensions import db, limiter
 from models import User
-
+import time
 auth_bp = Blueprint("auth", __name__, url_prefix="/api/auth")
 
 
@@ -83,34 +83,59 @@ def register():
 @limiter.limit("5 per minute")
 def login():
     data = request.get_json(silent=True)
+
     if not isinstance(data, dict):
         return jsonify({"error": "A JSON object is required"}), 400
 
     email = data.get("email")
     password = data.get("password")
-    if not isinstance(email, str) or not isinstance(password, str) or not email.strip() or not password:
+
+    if (
+        not isinstance(email, str)
+        or not isinstance(password, str)
+        or not email.strip()
+        or not password
+    ):
         return jsonify({"error": "Email and password are required"}), 400
 
-    user = User.query.filter_by(email=email.strip().lower()).first()
+    user = User.query.filter_by(
+        email=email.strip().lower()
+    ).first()
+
     if user is None or not user.check_password(password):
         return jsonify({"error": "Invalid email or password"}), 401
+
     if not user.is_active:
         return jsonify({"error": "Account is inactive"}), 403
 
     session.clear()
+
+    if user.mfa_enabled:
+        session["mfa_pending_user_id"] = str(user.user_id)
+        session["mfa_pending_at"] = int(time.time())
+
+        response = jsonify({
+            "message": "MFA verification required",
+            "mfa_required": True
+        })
+        response.headers["Cache-Control"] = "no-store"
+        return response, 200
+
     session["user_id"] = str(user.user_id)
     session.permanent = True
+
     response = jsonify({
         "message": "Login successful",
+        "mfa_required": False,
         "user": {
             "id": str(user.user_id),
             "full_name": user.full_name,
             "email": user.email
         }
     })
+
     response.headers["Cache-Control"] = "no-store"
     return response, 200
-
 
 @auth_bp.route("/logout", methods=["POST"])
 def logout():

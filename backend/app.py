@@ -1,6 +1,7 @@
 import os
 from flask import Flask, jsonify
 from sqlalchemy import text
+from mfa_routes import mfa_bp
 
 from config import Config
 from extensions import db, migrate, csrf, limiter
@@ -39,6 +40,7 @@ def create_app():
     app.register_blueprint(rbac_bp)
     app.register_blueprint(analytics_bp)
     app.register_blueprint(liquidity_bp)
+    app.register_blueprint(mfa_bp)
 
     @app.route("/")
     def home():
