@@ -38,7 +38,13 @@ def create_app():
     migrate.init_app(app, db)
     csrf.init_app(app)
 
-    limiter.storage_uri = os.getenv("REDIS_URL", "memory://")
+    if environment == "production":
+        rate_limit_storage = os.getenv("REDIS_URL")
+    else:
+        rate_limit_storage = "memory://"
+
+    app.config["RATELIMIT_STORAGE_URI"] = rate_limit_storage
+    limiter.storage_uri = rate_limit_storage
     limiter.init_app(app)
 
     redis_url = os.getenv("REDIS_URL")
@@ -169,6 +175,8 @@ def create_app():
             }), 503
     
 
+    from ml_api import ml_bp
+    app.register_blueprint(ml_bp)
     return app
 
 

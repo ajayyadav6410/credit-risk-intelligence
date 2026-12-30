@@ -1,0 +1,116 @@
+{
+  "algorithm": "KMeans",
+  "input_rows": 79,
+  "input_features": [
+    "facility_count",
+    "utilization_ratio",
+    "overdue_ratio",
+    "posted_payment_ratio",
+    "pending_payment_ratio",
+    "reversed_payment_ratio"
+  ],
+  "selected_clusters": 6,
+  "best_silhouette_score": 0.25393928023808776,
+  "candidate_evaluations": [
+    {
+      "k": 2,
+      "silhouette_score": 0.20384134289100622,
+      "inertia": 369.17468084323565
+    },
+    {
+      "k": 3,
+      "silhouette_score": 0.20144170755396673,
+      "inertia": 308.60671062759326
+    },
+    {
+      "k": 4,
+      "silhouette_score": 0.24135434571159475,
+      "inertia": 254.33864515249104
+    },
+    {
+      "k": 5,
+      "silhouette_score": 0.250781196524699,
+      "inertia": 226.35648151364433
+    },
+    {
+      "k": 6,
+      "silhouette_score": 0.25393928023808776,
+      "inertia": 203.0603171957502
+    }
+  ],
+  "cluster_summary": [
+    {
+      "cluster_id": 0,
+      "risk_cohort": "Relative Risk Cohort 6",
+      "counterparties": 11,
+      "records": 11,
+      "avg_utilization": 0.6430389975841225,
+      "avg_overdue_ratio": 0.6305956528177716,
+      "avg_reversed_ratio": 0.22727272727272727,
+      "avg_posted_ratio": 0.0
+    },
+    {
+      "cluster_id": 1,
+      "risk_cohort": "Relative Risk Cohort 3",
+      "counterparties": 15,
+      "records": 17,
+      "avg_utilization": 0.47269003540287774,
+      "avg_overdue_ratio": 0.42233539791825747,
+      "avg_reversed_ratio": 0.2696078431372549,
+      "avg_posted_ratio": 0.40196078431372545
+    },
+    {
+      "cluster_id": 2,
+      "risk_cohort": "Relative Risk Cohort 2",
+      "counterparties": 13,
+      "records": 14,
+      "avg_utilization": 0.5345668845901226,
+      "avg_overdue_ratio": 0.49180854769430826,
+      "avg_reversed_ratio": 0.0,
+      "avg_posted_ratio": 0.5
+    },
+    {
+      "cluster_id": 3,
+      "risk_cohort": "Relative Risk Cohort 5",
+      "counterparties": 15,
+      "records": 19,
+      "avg_utilization": 0.342515486248443,
+      "avg_overdue_ratio": 0.604081023082636,
+      "avg_reversed_ratio": 0.631578947368421,
+      "avg_posted_ratio": 0.2631578947368421
+    },
+    {
+      "cluster_id": 4,
+      "risk_cohort": "Relative Risk Cohort 1",
+      "counterparties": 5,
+      "records": 6,
+      "avg_utilization": 0.5426838420290293,
+      "avg_overdue_ratio": 0.7171690439387808,
+      "avg_reversed_ratio": 0.0,
+      "avg_posted_ratio": 1.0
+    },
+    {
+      "cluster_id": 5,
+      "risk_cohort": "Relative Risk Cohort 4",
+      "counterparties": 11,
+      "records": 12,
+      "avg_utilization": 0.7803017626685445,
+      "avg_overdue_ratio": 0.11861484273806118,
+      "avg_reversed_ratio": 0.6666666666666666,
+      "avg_posted_ratio": 0.08333333333333333
+    }
+  ],
+  "risk_indicator_definition": {
+    "overdue_ratio": 0.3,
+    "utilization_ratio": 0.2,
+    "reversed_payment_ratio": 0.2,
+    "pending_payment_ratio": 0.15,
+    "inverse_posted_payment_ratio": 0.15
+  },
+  "limitations": [
+    "Unsupervised clusters are not default predictions.",
+    "Only one exposure snapshot is currently available.",
+    "Currency-denominated amounts are excluded from clustering.",
+    "Risk cohort names are relative heuristic interpretations."
+  ]
+}
